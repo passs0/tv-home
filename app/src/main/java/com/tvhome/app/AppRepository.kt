@@ -244,13 +244,13 @@ class AppRepository(private val context: Context) {
         try {
             val dir = java.io.File(context.cacheDir, "cw_art").apply { mkdirs() }
             if (artBmp != null) {
-                val maxW = 1920
+                val maxW = 1280
                 val scaled = if (artBmp.width > maxW) {
                     val h = (artBmp.height * maxW) / artBmp.width
                     Bitmap.createScaledBitmap(artBmp, maxW, h, true)
                 } else artBmp
                 java.io.File(dir, "${item.packageName}_hd.jpg").outputStream().use { out ->
-                    scaled.compress(Bitmap.CompressFormat.JPEG, 94, out)
+                    scaled.compress(Bitmap.CompressFormat.JPEG, 88, out)
                 }
                 if (scaled !== artBmp) scaled.recycle()
             }
@@ -444,12 +444,12 @@ class AppRepository(private val context: Context) {
                 val bytes = conn.inputStream.use { it.readBytes() }
                 val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 if (bmp != null) {
-                    val maxW = 1920
+                    val maxW = 1280
                     val scaled = if (bmp.width > maxW) {
                         val h = (bmp.height * maxW) / bmp.width
                         Bitmap.createScaledBitmap(bmp, maxW, h, true).also { bmp.recycle() }
                     } else bmp
-                    file.outputStream().use { out -> scaled.compress(Bitmap.CompressFormat.JPEG, 94, out) }
+                    file.outputStream().use { out -> scaled.compress(Bitmap.CompressFormat.JPEG, 88, out) }
                     scaled.recycle()
                     onPosterFetched?.invoke()
                 }
@@ -479,8 +479,8 @@ class AppRepository(private val context: Context) {
                 BitmapFactory.decodeStream(it, null, bounds)
             }
             var sample = 1
-            if (bounds.outWidth > 1920) {
-                while ((bounds.outWidth / sample) > 1920) sample *= 2
+            if (bounds.outWidth > 1280) {
+                while ((bounds.outWidth / sample) > 1280) sample *= 2
             }
             val opts = BitmapFactory.Options().apply {
                 inSampleSize = sample
