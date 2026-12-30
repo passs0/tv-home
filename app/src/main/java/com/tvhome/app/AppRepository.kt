@@ -197,9 +197,13 @@ class AppRepository(private val context: Context) {
         // Prioritize recently synced items (e.g., Media playback) ahead of paused music sessions
         val synced = cached.filter { syncedTs(it) > 0L }
             .sortedByDescending { syncedTs(it) }
+        fun sameContinue(a: ContinueItem, b: ContinueItem): Boolean =
+            a.packageName == b.packageName &&
+                a.title.substringBefore(" · ").trim().equals(b.title.substringBefore(" · ").trim(), ignoreCase = true)
+
         for (item in synced) {
             if (results.size >= 6) break
-            if (results.none { it.packageName == item.packageName && it.title == item.title }) {
+            if (results.none { sameContinue(it, item) }) {
                 results.add(item)
             }
         }
@@ -211,7 +215,7 @@ class AppRepository(private val context: Context) {
         }
         if (results.size < 6) {
             for (item in cached) {
-                if (results.none { it.packageName == item.packageName && it.title == item.title }) {
+                if (results.none { sameContinue(it, item) }) {
                     results.add(item)
                     if (results.size >= 6) break
                 }
@@ -238,8 +242,27 @@ class AppRepository(private val context: Context) {
             val raw = prefs.getString("cached_cw_list", "") ?: ""
             val safeTitle = item.title.replace("|", " ").replace("\n", " ").trim()
             val safeSub = item.subtitle.replace("|", " ").replace("\n", " ").trim()
-            val dedupPrefix = if (item.packageName == "com.tvmedia.app") "${item.packageName}|$safeTitle|" else "${item.packageName}|"
-            val entries = raw.split("\n").filter { it.isNotBlank() && !it.startsWith(dedupPrefix) }.toMutableList()
+            val baseTitle = safeTitle.substringBefore(" · ").trim()
+            if (item.packageName == "com.tvmedia.app") {
+                // Skip overwriting a richer synced entry from ContinueSyncReceiver with a generic MediaSession entry
+                val hasRicherSynced = raw.split("\n").any { line ->
+                    val p = line.split("|")
+                    p.size >= 2 && p[0] == item.packageName &&
+                        p[1].substringBefore(" · ").trim().equals(baseTitle, ignoreCase = true) &&
+                        !prefs.getString("cached_cw_art_${item.packageName}_${p[1].hashCode()}", "").isNullOrEmpty()
+                }
+                if (hasRicherSynced) return
+            }
+            val entries = raw.split("\n").filter { line ->
+                if (line.isBlank()) return@filter false
+                val p = line.split("|")
+                if (p.size < 2 || p[0] != item.packageName) return@filter true
+                if (item.packageName == "com.tvmedia.app") {
+                    !p[1].substringBefore(" · ").trim().equals(baseTitle, ignoreCase = true)
+                } else {
+                    false
+                }
+            }.toMutableList()
             entries.add(0, "${item.packageName}|$safeTitle|$safeSub|${item.isSquareArt}")
             val ed = prefs.edit()
                 .putString("cached_cw_list", entries.take(6).joinToString("\n"))

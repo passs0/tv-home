@@ -17,8 +17,17 @@ class ContinueSyncReceiver : BroadcastReceiver() {
         val safeTitle = title.replace("|", " ").replace("\n", " ").trim()
         val safeSub = subtitle.replace("|", " ").replace("\n", " ").trim()
         val existing = prefs.getString("cached_cw_list", "") ?: ""
-        val keyPrefix = "$pkg|$safeTitle|"
-        val entries = existing.split("\n").filter { it.isNotBlank() && !it.startsWith(keyPrefix) }.toMutableList()
+        val baseTitle = safeTitle.substringBefore(" · ").trim()
+        val entries = existing.split("\n").filter { line ->
+            if (line.isBlank()) return@filter false
+            val p = line.split("|")
+            if (p.size < 2 || p[0] != pkg) return@filter true
+            if (pkg == "com.tvmedia.app") {
+                !p[1].substringBefore(" · ").trim().equals(baseTitle, ignoreCase = true)
+            } else {
+                !p[1].equals(safeTitle, ignoreCase = true)
+            }
+        }.toMutableList()
         entries.add(0, "$pkg|$safeTitle|$safeSub|false")
         val ed = prefs.edit()
             .putString("cached_cw_list", entries.take(6).joinToString("\n"))
