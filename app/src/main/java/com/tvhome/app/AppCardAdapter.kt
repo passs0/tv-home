@@ -455,10 +455,10 @@ class AppCardAdapter(
                         val rvHome = outer as? RecyclerView
                         if (rvHome != null) {
                             v.playSoundEffect(android.view.SoundEffectConstants.NAVIGATION_UP)
-                            rvHome.scrollToPosition(0)
-                            rvHome.post {
+                            rvHome.smoothScrollToPosition(0)
+                            rvHome.postDelayed({
                                 rvHome.findViewById<View>(R.id.btnHeroResume)?.requestFocus()
-                            }
+                            }, 60L)
                             return@setOnKeyListener true
                         }
                     }
