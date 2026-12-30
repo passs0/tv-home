@@ -455,10 +455,25 @@ class AppCardAdapter(
                         val rvHome = outer as? RecyclerView
                         if (rvHome != null) {
                             v.playSoundEffect(android.view.SoundEffectConstants.NAVIGATION_UP)
-                            rvHome.smoothScrollToPosition(0)
-                            rvHome.postDelayed({
+                            if (!rvHome.canScrollVertically(-1)) {
                                 rvHome.findViewById<View>(R.id.btnHeroResume)?.requestFocus()
-                            }, 60L)
+                            } else {
+                                rvHome.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                                    override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                                        if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                                            recyclerView.removeOnScrollListener(this)
+                                            recyclerView.findViewById<View>(R.id.btnHeroResume)?.requestFocus()
+                                        }
+                                    }
+                                })
+                                val scroller = object : androidx.recyclerview.widget.LinearSmoothScroller(v.context) {
+                                    override fun getVerticalSnapPreference(): Int = SNAP_TO_START
+                                    override fun calculateSpeedPerPixel(displayMetrics: android.util.DisplayMetrics): Float =
+                                        80f / displayMetrics.densityDpi
+                                }
+                                scroller.targetPosition = 0
+                                rvHome.layoutManager?.startSmoothScroll(scroller)
+                            }
                             return@setOnKeyListener true
                         }
                     }
