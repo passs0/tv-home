@@ -33,6 +33,13 @@ class ContinueSyncReceiver : BroadcastReceiver() {
             .putString("cached_cw_list", entries.take(6).joinToString("\n"))
             .putLong("cached_cw_ts_${pkg}_${safeTitle.hashCode()}", System.currentTimeMillis())
         if (artUrl.isNotEmpty()) {
+            val prevArt = prefs.getString("cached_cw_art_${pkg}_${safeTitle.hashCode()}", null)
+            if (prevArt != artUrl) {
+                val safe = safeTitle.lowercase().replace(Regex("[^a-z0-9]+"), "_").take(60)
+                val dir = java.io.File(context.cacheDir, "cw_posters")
+                java.io.File(dir, "${safe}_hd.jpg").delete()
+                java.io.File(dir, "$safe.jpg").delete()
+            }
             ed.putString("cached_cw_art_${pkg}_${safeTitle.hashCode()}", artUrl)
         }
         if (intentUri.isNotEmpty()) {
