@@ -194,12 +194,27 @@ class AppRepository(private val context: Context) {
         fun syncedTs(item: ContinueItem): Long =
             prefs.getLong("cached_cw_ts_${item.packageName}_${item.title.hashCode()}", 0L)
                 .takeIf { it > 0L } ?: prefs.getLong("cached_cw_ts_${item.packageName}", 0L)
-        // Prioritize recently synced items (e.g., Media playback) ahead of paused music sessions
-        val synced = cached.filter { syncedTs(it) > 0L }
-            .sortedByDescending { syncedTs(it) }
         fun sameContinue(a: ContinueItem, b: ContinueItem): Boolean =
             a.packageName == b.packageName &&
                 a.title.substringBefore(" · ").trim().equals(b.title.substringBefore(" · ").trim(), ignoreCase = true)
+
+        val synced = cached.filter { syncedTs(it) > 0L }
+            .sortedByDescending { syncedTs(it) }
+
+        // Upgrade any playingResults item whose poster is just the generic app banner with the synced TMDB backdrop
+        for (idx in results.indices) {
+            val cur = results[idx]
+            val appBanner = allApps.firstOrNull { it.packageName == cur.packageName }?.banner
+            val match = synced.firstOrNull { sameContinue(it, cur) }
+            if (match != null && (cur.poster == null || cur.poster === appBanner) && match.poster != null) {
+                results[idx] = cur.copy(
+                    title = match.title,
+                    subtitle = match.subtitle.ifEmpty { cur.subtitle },
+                    poster = match.poster,
+                    intentUri = match.intentUri ?: cur.intentUri
+                )
+            }
+        }
 
         for (item in synced) {
             if (results.size >= 6) break
@@ -341,7 +356,7 @@ class AppRepository(private val context: Context) {
             val fetched = loadFetchedPoster(cacheKey)
             val directArt = prefs.getString("cached_cw_art_${pkg}_${parts[1].hashCode()}", null)
                 ?: prefs.getString("cached_cw_art_$pkg", null)
-            if (fetched == null && !artFile.exists() && directArt != null) {
+            if (fetched == null && directArt != null) {
                 fetchPosterInBackground(cacheKey = cacheKey, directUrl = directArt)
             }
             val artDrawable = fetched ?: if (artFile.exists()) {
