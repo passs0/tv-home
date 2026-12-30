@@ -1,4 +1,4 @@
-package com.appletvlauncher.tv
+package com.tvhome.app
 
 import android.content.ComponentName
 import android.content.Context
@@ -144,7 +144,7 @@ class AppRepository(private val context: Context) {
                     artist.takeIf { it.isNotEmpty() },
                     appMatch?.label
                 ).joinToString(" · ")
-                val isMusic = artist.isNotEmpty() || pkg == "com.applemusicktv" ||
+                val isMusic = artist.isNotEmpty() || pkg == "com.musictv.app" ||
                     pkg.contains("music", ignoreCase = true) || pkg.contains("spotify", ignoreCase = true)
                 val cacheKey = if (isMusic && artist.isNotEmpty()) "$title $artist" else title
                 val fetchedPoster = if (artBmp == null && localUriDrawable == null) loadFetchedPoster(cacheKey) else null
@@ -238,7 +238,7 @@ class AppRepository(private val context: Context) {
             val raw = prefs.getString("cached_cw_list", "") ?: ""
             val safeTitle = item.title.replace("|", " ").replace("\n", " ").trim()
             val safeSub = item.subtitle.replace("|", " ").replace("\n", " ").trim()
-            val dedupPrefix = if (item.packageName == "com.appletvmedia.tv") "${item.packageName}|$safeTitle|" else "${item.packageName}|"
+            val dedupPrefix = if (item.packageName == "com.tvmedia.app") "${item.packageName}|$safeTitle|" else "${item.packageName}|"
             val entries = raw.split("\n").filter { it.isNotBlank() && !it.startsWith(dedupPrefix) }.toMutableList()
             entries.add(0, "${item.packageName}|$safeTitle|$safeSub|${item.isSquareArt}")
             val ed = prefs.edit()
@@ -277,7 +277,7 @@ class AppRepository(private val context: Context) {
             pkg
         }
         val sub = listOfNotNull(artist.takeIf { it.isNotEmpty() }, appLabel).joinToString(" · ")
-        val isMusic = artist.isNotEmpty() || pkg == "com.applemusicktv" ||
+        val isMusic = artist.isNotEmpty() || pkg == "com.musictv.app" ||
             pkg.contains("music", ignoreCase = true) || pkg.contains("spotify", ignoreCase = true)
         val metaUri = meta.getString(MediaMetadata.METADATA_KEY_MEDIA_URI)?.takeIf { it.isNotBlank() }
         controller.sessionActivity?.let { sessionActivities[pkg] = it }
@@ -311,7 +311,7 @@ class AppRepository(private val context: Context) {
             val pkg = parts[0]
             val appMatch = byPkg[pkg] ?: return@mapNotNull null
             val artFile = java.io.File(dir, "$pkg.png")
-            val isMusic = pkg == "com.applemusicktv" ||
+            val isMusic = pkg == "com.musictv.app" ||
                 pkg.contains("music", ignoreCase = true) || pkg.contains("spotify", ignoreCase = true)
             val artist = parts[2].substringBefore(" · ").takeIf { parts[2].contains(" · ") } ?: ""
             val cacheKey = if (isMusic && artist.isNotEmpty()) "${parts[1]} $artist" else parts[1]
@@ -354,9 +354,9 @@ class AppRepository(private val context: Context) {
             } catch (_: Exception) {
             }
         }
-        if (pkg == "com.appletvmedia.tv" && cleanTitle.isNotEmpty()) {
+        if (pkg == "com.tvmedia.app" && cleanTitle.isNotEmpty()) {
             val uri = Uri.Builder()
-                .scheme("appletvmedia")
+                .scheme("tvmedia")
                 .authority("continue")
                 .appendQueryParameter("title", cleanTitle)
                 .build()
@@ -485,7 +485,7 @@ class AppRepository(private val context: Context) {
             }
             .map { info ->
                 val pkg = info.activityInfo.packageName
-                val rawBanner = if (pkg == "com.applemusicktv") {
+                val rawBanner = if (pkg == "com.musictv.app") {
                     context.getDrawable(R.drawable.banner_apple_music)
                 } else {
                     try {

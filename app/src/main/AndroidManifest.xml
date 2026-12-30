@@ -18,9 +18,9 @@
         android:allowBackup="true"
         android:banner="@drawable/app_banner"
         android:icon="@drawable/app_icon"
-        android:label="Apple TV Home"
+        android:label="Home"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppleTVLauncher">
+        android:theme="@style/Theme.TvHome">
 
         <activity
             android:name=".MainActivity"
@@ -46,7 +46,7 @@
             android:name=".ContinueSyncReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.appletvlauncher.tv.UPDATE_CONTINUE" />
+                <action android:name="com.tvhome.app.UPDATE_CONTINUE" />
             </intent-filter>
         </receiver>
         <service
@@ -69,9 +69,9 @@
                 android:resource="@xml/home_accessibility_config" />
         </service>
         <service
-            android:name=".AppleTvDreamService"
+            android:name=".AmbientDreamService"
             android:exported="true"
-            android:label="Apple TV"
+            android:label="Home"
             android:permission="android.permission.BIND_DREAM_SERVICE">
             <intent-filter>
                 <action android:name="android.service.dreams.DreamService" />

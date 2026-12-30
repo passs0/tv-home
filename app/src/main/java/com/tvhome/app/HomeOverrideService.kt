@@ -1,4 +1,4 @@
-package com.appletvlauncher.tv
+package com.tvhome.app
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
@@ -24,7 +24,7 @@ import android.widget.TextView
 /**
  * Keeps Google TV Launcher enabled for hardware Input/Settings keys while
  * redirecting HomeActivity immediately to AppleTVLauncher, and renders an
- * Apple TV-styled volume HUD when volume keys reach AccessibilityService.
+ * Home-styled volume HUD when volume keys reach AccessibilityService.
  */
 class HomeOverrideService : AccessibilityService() {
 

@@ -1,4 +1,4 @@
-package com.appletvlauncher.tv
+package com.tvhome.app
 
 import android.graphics.Color
 import android.os.Handler
@@ -14,7 +14,7 @@ import java.util.Locale
 /**
  * Minimal Apple-style clock screensaver: just the centered time on a pure black canvas.
  */
-class AppleTvDreamService : DreamService() {
+class AmbientDreamService : DreamService() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val timeFmt = SimpleDateFormat("HH:mm", Locale.getDefault())

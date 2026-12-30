@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.appletvlauncher.tv"
+    namespace = "com.tvhome.app"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.appletvlauncher.tv"
+        applicationId = "com.tvhome.app"
         minSdk = 29
         targetSdk = 34
         versionCode = 2

@@ -1,4 +1,4 @@
-package com.appletvlauncher.tv
+package com.tvhome.app
 
 import android.app.Activity
 import android.graphics.Color

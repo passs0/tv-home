@@ -1,4 +1,4 @@
-package com.appletvlauncher.tv
+package com.tvhome.app
 
 import android.content.ComponentName
 import android.content.Context

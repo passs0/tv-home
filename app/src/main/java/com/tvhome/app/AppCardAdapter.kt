@@ -1,4 +1,4 @@
-package com.appletvlauncher.tv
+package com.tvhome.app
 
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -240,7 +240,7 @@ class AppCardAdapter(
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = radiusPx
                 setColor(Color.TRANSPARENT)
-                setStroke((1f * itemView.resources.displayMetrics.density).toInt(), Color.parseColor("#4DFFFFFF"))
+                setStroke((2.5f * itemView.resources.displayMetrics.density).toInt().coerceAtLeast(1), Color.parseColor("#F2FFFFFF"))
             }
 
             init {

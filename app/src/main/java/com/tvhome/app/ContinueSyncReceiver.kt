@@ -1,4 +1,4 @@
-package com.appletvlauncher.tv
+package com.tvhome.app
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -6,7 +6,7 @@ import android.content.Intent
 
 class ContinueSyncReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != "com.appletvlauncher.tv.UPDATE_CONTINUE") return
+        if (intent.action != "com.tvhome.app.UPDATE_CONTINUE") return
         val pkg = intent.getStringExtra("packageName")?.takeIf { it.isNotEmpty() } ?: return
         val title = intent.getStringExtra("title")?.takeIf { it.isNotEmpty() } ?: return
         val subtitle = intent.getStringExtra("subtitle") ?: ""
