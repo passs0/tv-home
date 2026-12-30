@@ -40,6 +40,7 @@ class AppCardAdapter(
     private var gridItems: List<AppItem> = emptyList()
     private var clockText: String = ""
     private var userNameText: String = ""
+    private var heroIndex: Int = 0
 
     fun submitUnified(
         continueList: List<ContinueItem>,
@@ -53,6 +54,7 @@ class AppCardAdapter(
         gridItems = grid
         clockText = clock
         userNameText = userName
+        heroIndex = if (continueList.isEmpty()) 0 else heroIndex.coerceIn(0, continueList.lastIndex)
         notifyDataSetChanged()
     }
 
@@ -74,10 +76,6 @@ class AppCardAdapter(
         var idx = 0
         if (position == idx) return VIEW_TYPE_HEADER
         idx++
-        if (continueItems.isNotEmpty()) {
-            if (position == idx) return VIEW_TYPE_CONTINUE
-            idx++
-        }
         if (topShelfItems.isNotEmpty()) {
             if (position == idx) return VIEW_TYPE_TOP_SHELF
         }
@@ -87,7 +85,6 @@ class AppCardAdapter(
     override fun getItemCount(): Int {
         if (isTopShelf) return gridItems.size
         var count = 1
-        if (continueItems.isNotEmpty()) count++
         if (topShelfItems.isNotEmpty()) count++
         return count + gridItems.size
     }
@@ -136,7 +133,6 @@ class AppCardAdapter(
                     position
                 } else {
                     var offset = 1
-                    if (continueItems.isNotEmpty()) offset++
                     if (topShelfItems.isNotEmpty()) offset++
                     position - offset
                 }
@@ -146,28 +142,95 @@ class AppCardAdapter(
     }
 
     inner class HeaderViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val heroHeaderContainer: FrameLayout = itemView.findViewById(R.id.heroHeaderContainer)
+        private val heroInfoBox: View = itemView.findViewById(R.id.heroInfoBox)
+        private val tvContinueEyebrow: TextView = itemView.findViewById(R.id.tvContinueEyebrow)
         private val tvSectionTitle: TextView = itemView.findViewById(R.id.tvSectionTitle)
+        private val tvHeroSubtitle: TextView = itemView.findViewById(R.id.tvHeroSubtitle)
+        private val btnHeroResume: TextView = itemView.findViewById(R.id.btnHeroResume)
+        private val tvHeroPager: TextView = itemView.findViewById(R.id.tvHeroPager)
         private val tvClock: TextView = itemView.findViewById(R.id.tvClock)
         private val tvUserName: TextView = itemView.findViewById(R.id.tvUserName)
         private val tvUserAvatar: TextView = itemView.findViewById(R.id.tvUserAvatar)
 
+        private val resumePillBg = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 24f * itemView.resources.displayMetrics.density
+            setColor(Color.parseColor("#E6FFFFFF"))
+        }
+
         init {
-            tvSectionTitle.typeface = typography.displaySemibold
+            tvContinueEyebrow.typeface = typography.semibold
+            tvSectionTitle.typeface = typography.displayBold
+            tvHeroSubtitle.typeface = typography.medium
+            btnHeroResume.typeface = typography.semibold
+            btnHeroResume.background = resumePillBg
+            tvHeroPager.typeface = typography.medium
             tvClock.typeface = typography.displaySemibold
             tvClock.fontFeatureSettings = "tnum"
             tvUserName.typeface = typography.medium
             tvUserAvatar.typeface = typography.semibold
+
+            btnHeroResume.setOnFocusChangeListener { v, hasFocus ->
+                val s = if (hasFocus) 1.07f else 1.0f
+                v.animate().scaleX(s).scaleY(s).setDuration(120)
+                    .setInterpolator(DecelerateInterpolator()).start()
+                resumePillBg.setColor(Color.parseColor(if (hasFocus) "#FFFFFFFF" else "#E6FFFFFF"))
+                v.elevation = if (hasFocus) 12f else 0f
+            }
+            btnHeroResume.setOnKeyListener { _, keyCode, event ->
+                if (event.action == android.view.KeyEvent.ACTION_DOWN && continueItems.size > 1) {
+                    when (keyCode) {
+                        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                            heroIndex = (heroIndex + 1) % continueItems.size
+                            bind(clockText)
+                            true
+                        }
+                        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
+                            heroIndex = (heroIndex - 1 + continueItems.size) % continueItems.size
+                            bind(clockText)
+                            true
+                        }
+                        else -> false
+                    }
+                } else false
+            }
         }
 
         fun bind(clock: String) {
             tvClock.text = clock
-            tvSectionTitle.text = if (continueItems.isNotEmpty()) "繼續觀看" else ""
             tvClock.textSize = 16f * textScale
-            tvSectionTitle.textSize = 20f * textScale
             if (userNameText.isNotEmpty()) {
                 tvUserAvatar.text = userNameText.first().uppercaseChar().toString()
             } else {
                 tvUserAvatar.text = "TV"
+            }
+
+            val density = itemView.resources.displayMetrics.density
+            val active = continueItems.getOrNull(heroIndex)
+            if (active != null) {
+                heroHeaderContainer.layoutParams = heroHeaderContainer.layoutParams.apply {
+                    height = (278 * density).toInt()
+                }
+                heroInfoBox.visibility = View.VISIBLE
+                tvSectionTitle.text = active.title
+                tvSectionTitle.textSize = 32f * textScale
+                tvHeroSubtitle.text = active.subtitle.ifEmpty { "Resume Watching" }
+                tvHeroSubtitle.textSize = 14f * textScale
+                btnHeroResume.setOnClickListener { onContinueClick?.invoke(active) }
+                if (continueItems.size > 1) {
+                    tvHeroPager.visibility = View.VISIBLE
+                    tvHeroPager.text = "‹  ${heroIndex + 1} / ${continueItems.size}  ›"
+                } else {
+                    tvHeroPager.visibility = View.GONE
+                }
+                onContinueFocused?.invoke(active)
+            } else {
+                heroHeaderContainer.layoutParams = heroHeaderContainer.layoutParams.apply {
+                    height = ViewGroup.LayoutParams.WRAP_CONTENT
+                }
+                heroInfoBox.visibility = View.GONE
+                onContinueFocused?.invoke(ContinueItem(packageName = "", title = "", subtitle = "", poster = null, fallbackIcon = null, intentUri = null))
             }
         }
     }

@@ -52,6 +52,8 @@ class MainActivity : Activity() {
 
     private lateinit var rootContainer: FrameLayout
     private lateinit var ambientBackdrop: View
+    private lateinit var heroBackdropFrame: FrameLayout
+    private lateinit var ivHeroBackdrop: ImageView
     private lateinit var rvHome: RecyclerView
     private lateinit var sidePaneOverlay: View
     private lateinit var sidePaneCard: FrameLayout
@@ -82,6 +84,16 @@ class MainActivity : Activity() {
 
         rootContainer = findViewById(R.id.rootContainer)
         ambientBackdrop = findViewById(R.id.ambientBackdrop)
+        heroBackdropFrame = findViewById(R.id.heroBackdropFrame)
+        ivHeroBackdrop = findViewById(R.id.ivHeroBackdrop)
+        findViewById<View>(R.id.heroScrimLeft).background = GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(Color.parseColor("#CC090A0F"), Color.parseColor("#66090A0F"), Color.TRANSPARENT)
+        )
+        findViewById<View>(R.id.heroScrimBottom).background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.TRANSPARENT, Color.parseColor("#B3090A0F"), Color.parseColor("#FF090A0F"))
+        )
         sidePaneOverlay = findViewById(R.id.sidePaneOverlay)
         sidePaneCard = findViewById(R.id.sidePaneCard)
         tvSidePaneTitle = findViewById(R.id.tvSidePaneTitle)
@@ -130,6 +142,16 @@ class MainActivity : Activity() {
         rvHome.setItemViewCacheSize(4)
         rvHome.recycledViewPool.setMaxRecycledViews(AppCardAdapter.VIEW_TYPE_APP, 12)
         rvHome.adapter = homeAdapter
+        rvHome.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            private var totalY = 0
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                totalY = (totalY + dy).coerceAtLeast(0)
+                if (heroBackdropFrame.visibility == View.VISIBLE) {
+                    heroBackdropFrame.translationY = -totalY * 0.45f
+                    heroBackdropFrame.alpha = (1f - totalY / 280f).coerceIn(0f, 1f)
+                }
+            }
+        })
 
         reloadApps()
         refreshInputsCacheAsync()
@@ -224,7 +246,21 @@ class MainActivity : Activity() {
      * for subtle tvOS 27 ambient color bleed behind the Dock and header.
      */
     private fun updateAmbientBackdrop(item: ContinueItem?) {
-        // Pitch black background requested; skip ambient color bleed.
+        val art = item?.poster ?: item?.fallbackIcon
+        if (item == null || item.packageName.isEmpty() || art == null) {
+            heroBackdropFrame.visibility = View.GONE
+            lastAmbientKey = null
+            return
+        }
+        val key = "${item.packageName}|${item.title}|${item.subtitle}"
+        if (key == lastAmbientKey && heroBackdropFrame.visibility == View.VISIBLE) return
+        lastAmbientKey = key
+        ivHeroBackdrop.setImageDrawable(art)
+        if (heroBackdropFrame.visibility != View.VISIBLE) {
+            heroBackdropFrame.alpha = 0f
+            heroBackdropFrame.visibility = View.VISIBLE
+            heroBackdropFrame.animate().alpha(1f).setDuration(260).start()
+        }
     }
 
     private inner class SidePaneAdapter(

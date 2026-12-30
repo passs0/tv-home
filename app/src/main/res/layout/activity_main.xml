@@ -11,6 +11,33 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
+    <!-- Full-bleed Continue Watching Hero Artwork behind Top Shelf Dock -->
+    <FrameLayout
+        android:id="@+id/heroBackdropFrame"
+        android:layout_width="match_parent"
+        android:layout_height="420dp"
+        android:layout_gravity="top"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/ivHeroBackdrop"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop" />
+
+        <View
+            android:id="@+id/heroScrimLeft"
+            android:layout_width="460dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="start" />
+
+        <View
+            android:id="@+id/heroScrimBottom"
+            android:layout_width="match_parent"
+            android:layout_height="260dp"
+            android:layout_gravity="bottom" />
+    </FrameLayout>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvHome"
         android:layout_width="match_parent"
@@ -22,7 +49,7 @@
         android:paddingEnd="52dp"
         android:paddingBottom="48dp" />
 
-    <!-- tvOS Liquid Glass Floating Side Pane Scrim + Glass Card (direct sibling of rvHome for backdrop blur) -->
+    <!-- tvOS Liquid Glass Floating Side Pane Scrim + Glass Card -->
     <View
         android:id="@+id/sidePaneOverlay"
         android:layout_width="match_parent"
