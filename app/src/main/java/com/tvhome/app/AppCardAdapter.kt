@@ -454,6 +454,7 @@ class AppCardAdapter(
                         while (outer != null && outer !is RecyclerView) outer = outer.parent
                         val rvHome = outer as? RecyclerView
                         if (rvHome != null) {
+                            v.playSoundEffect(android.view.SoundEffectConstants.NAVIGATION_UP)
                             rvHome.scrollToPosition(0)
                             rvHome.post {
                                 rvHome.findViewById<View>(R.id.btnHeroResume)?.requestFocus()

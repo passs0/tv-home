@@ -252,7 +252,7 @@ class MainActivity : Activity() {
             lastAmbientKey = null
             return
         }
-        val key = "${item.packageName}|${item.title}|${item.subtitle}"
+        val key = "${item.packageName}|${item.title}|${item.subtitle}|${System.identityHashCode(art)}"
         if (key == lastAmbientKey && heroBackdropFrame.visibility == View.VISIBLE) return
         lastAmbientKey = key
         ivHeroBackdrop.setImageDrawable(art)
