@@ -353,9 +353,9 @@ class AppRepository(private val context: Context) {
                 pkg.contains("music", ignoreCase = true) || pkg.contains("spotify", ignoreCase = true)
             val artist = parts[2].substringBefore(" · ").takeIf { parts[2].contains(" · ") } ?: ""
             val cacheKey = if (isMusic && artist.isNotEmpty()) "${parts[1]} $artist" else parts[1]
-            val fetched = loadFetchedPoster(cacheKey)
             val directArt = prefs.getString("cached_cw_art_${pkg}_${parts[1].hashCode()}", null)
                 ?: prefs.getString("cached_cw_art_$pkg", null)
+            val fetched = loadFetchedPoster(cacheKey, directArt)
             if (fetched == null && directArt != null) {
                 fetchPosterInBackground(cacheKey = cacheKey, directUrl = directArt)
             }
@@ -415,21 +415,22 @@ class AppRepository(private val context: Context) {
         return BitmapFactory.decodeFile(path, opts)
     }
 
-    private fun posterCacheFile(title: String): java.io.File {
-        val safe = title.lowercase().replace(Regex("[^a-z0-9]+"), "_").take(60)
+    private fun posterCacheFile(title: String, directUrl: String? = null): java.io.File {
+        val safe = title.lowercase().replace(Regex("[^a-z0-9]+"), "_").take(50)
+        val urlTag = if (!directUrl.isNullOrEmpty()) "_${directUrl.hashCode().toUInt()}" else ""
         val dir = java.io.File(context.cacheDir, "cw_posters").apply { mkdirs() }
-        return java.io.File(dir, "${safe}_hd.jpg")
+        return java.io.File(dir, "${safe}${urlTag}_hd.jpg")
     }
 
-    private fun loadFetchedPoster(title: String): Drawable? {
-        val f = posterCacheFile(title)
+    private fun loadFetchedPoster(title: String, directUrl: String? = null): Drawable? {
+        val f = posterCacheFile(title, directUrl)
         if (!f.exists() || f.length() == 0L) return null
         return decodeDownscaled(f.absolutePath)?.let { BitmapDrawable(context.resources, it) }
     }
 
     private fun fetchPosterInBackground(cacheKey: String, directUrl: String?) {
         if (directUrl.isNullOrEmpty() || !directUrl.startsWith("http")) return
-        val file = posterCacheFile(cacheKey)
+        val file = posterCacheFile(cacheKey, directUrl)
         if (file.exists() && file.length() > 0L) return
         synchronized(inFlightFetches) {
             if (!inFlightFetches.add(cacheKey)) return

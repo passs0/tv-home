@@ -445,6 +445,26 @@ class AppCardAdapter(
             }
             if (isTopShelf) {
                 itemView.nextFocusUpId = if (hasHero) R.id.btnHeroResume else View.NO_ID
+                itemView.setOnKeyListener { v, keyCode, event ->
+                    if (hasHero && keyCode == android.view.KeyEvent.KEYCODE_DPAD_UP && event.action == android.view.KeyEvent.ACTION_DOWN) {
+                        var p: android.view.ViewParent? = v.parent
+                        while (p != null && p !is RecyclerView) p = p.parent
+                        // p is rvTopShelf; its parent's parent in rvHome is rvHome
+                        var outer: android.view.ViewParent? = (p as? View)?.parent
+                        while (outer != null && outer !is RecyclerView) outer = outer.parent
+                        val rvHome = outer as? RecyclerView
+                        if (rvHome != null) {
+                            rvHome.scrollToPosition(0)
+                            rvHome.post {
+                                rvHome.findViewById<View>(R.id.btnHeroResume)?.requestFocus()
+                            }
+                            return@setOnKeyListener true
+                        }
+                    }
+                    false
+                }
+            } else {
+                itemView.setOnKeyListener(null)
             }
 
             itemView.translationZ = 0f
