@@ -229,13 +229,13 @@ class AppRepository(private val context: Context) {
         try {
             val dir = java.io.File(context.cacheDir, "cw_art").apply { mkdirs() }
             if (artBmp != null) {
-                val maxW = 480
+                val maxW = 1920
                 val scaled = if (artBmp.width > maxW) {
                     val h = (artBmp.height * maxW) / artBmp.width
                     Bitmap.createScaledBitmap(artBmp, maxW, h, true)
                 } else artBmp
-                java.io.File(dir, "${item.packageName}.png").outputStream().use { out ->
-                    scaled.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                java.io.File(dir, "${item.packageName}_hd.jpg").outputStream().use { out ->
+                    scaled.compress(Bitmap.CompressFormat.JPEG, 94, out)
                 }
                 if (scaled !== artBmp) scaled.recycle()
             }
@@ -333,7 +333,7 @@ class AppRepository(private val context: Context) {
             if (parts.size < 4) return@mapNotNull null
             val pkg = parts[0]
             val appMatch = byPkg[pkg] ?: return@mapNotNull null
-            val artFile = java.io.File(dir, "$pkg.png")
+            val artFile = java.io.File(dir, "${pkg}_hd.jpg")
             val isMusic = pkg == "com.musictv.app" ||
                 pkg.contains("music", ignoreCase = true) || pkg.contains("spotify", ignoreCase = true)
             val artist = parts[2].substringBefore(" · ").takeIf { parts[2].contains(" · ") } ?: ""
@@ -395,7 +395,7 @@ class AppRepository(private val context: Context) {
 
     private fun decodeDownscaled(path: String): Bitmap? {
         val opts = BitmapFactory.Options().apply {
-            inPreferredConfig = Bitmap.Config.RGB_565
+            inPreferredConfig = Bitmap.Config.ARGB_8888
         }
         return BitmapFactory.decodeFile(path, opts)
     }
@@ -403,7 +403,7 @@ class AppRepository(private val context: Context) {
     private fun posterCacheFile(title: String): java.io.File {
         val safe = title.lowercase().replace(Regex("[^a-z0-9]+"), "_").take(60)
         val dir = java.io.File(context.cacheDir, "cw_posters").apply { mkdirs() }
-        return java.io.File(dir, "$safe.jpg")
+        return java.io.File(dir, "${safe}_hd.jpg")
     }
 
     private fun loadFetchedPoster(title: String): Drawable? {
@@ -428,12 +428,12 @@ class AppRepository(private val context: Context) {
                 val bytes = conn.inputStream.use { it.readBytes() }
                 val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 if (bmp != null) {
-                    val maxW = 480
+                    val maxW = 1920
                     val scaled = if (bmp.width > maxW) {
                         val h = (bmp.height * maxW) / bmp.width
                         Bitmap.createScaledBitmap(bmp, maxW, h, true).also { bmp.recycle() }
                     } else bmp
-                    file.outputStream().use { out -> scaled.compress(Bitmap.CompressFormat.JPEG, 85, out) }
+                    file.outputStream().use { out -> scaled.compress(Bitmap.CompressFormat.JPEG, 94, out) }
                     scaled.recycle()
                     onPosterFetched?.invoke()
                 }
@@ -463,12 +463,12 @@ class AppRepository(private val context: Context) {
                 BitmapFactory.decodeStream(it, null, bounds)
             }
             var sample = 1
-            if (bounds.outWidth > 640) {
-                while ((bounds.outWidth / sample) > 640) sample *= 2
+            if (bounds.outWidth > 1920) {
+                while ((bounds.outWidth / sample) > 1920) sample *= 2
             }
             val opts = BitmapFactory.Options().apply {
                 inSampleSize = sample
-                inPreferredConfig = Bitmap.Config.RGB_565
+                inPreferredConfig = Bitmap.Config.ARGB_8888
             }
             context.contentResolver.openInputStream(uri)?.use {
                 val bmp: Bitmap? = BitmapFactory.decodeStream(it, null, opts)

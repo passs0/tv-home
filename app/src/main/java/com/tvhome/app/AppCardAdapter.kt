@@ -41,6 +41,7 @@ class AppCardAdapter(
     private var clockText: String = ""
     private var userNameText: String = ""
     private var heroIndex: Int = 0
+    var hasHero: Boolean = false
 
     fun submitUnified(
         continueList: List<ContinueItem>,
@@ -55,6 +56,7 @@ class AppCardAdapter(
         clockText = clock
         userNameText = userName
         heroIndex = if (continueList.isEmpty()) 0 else heroIndex.coerceIn(0, continueList.lastIndex)
+        hasHero = continueList.isNotEmpty()
         notifyDataSetChanged()
     }
 
@@ -177,6 +179,9 @@ class AppCardAdapter(
                     .setInterpolator(DecelerateInterpolator()).start()
                 resumePillBg.setColor(Color.parseColor(if (hasFocus) "#FFFFFFFF" else "#E6FFFFFF"))
                 v.elevation = if (hasFocus) 12f else 0f
+                if (hasFocus) {
+                    (itemView.parent as? RecyclerView)?.smoothScrollToPosition(0)
+                }
             }
             btnHeroResume.setOnKeyListener { _, keyCode, event ->
                 if (event.action == android.view.KeyEvent.ACTION_DOWN && continueItems.size > 1) {
@@ -372,6 +377,7 @@ class AppCardAdapter(
         }
 
         fun bind(items: List<AppItem>) {
+            shelfAdapter.hasHero = continueItems.isNotEmpty()
             shelfAdapter.submitList(items)
         }
     }
@@ -436,6 +442,9 @@ class AppCardAdapter(
             itemView.setOnLongClickListener {
                 onLongClick(item)
                 true
+            }
+            if (isTopShelf) {
+                itemView.nextFocusUpId = if (hasHero) R.id.btnHeroResume else View.NO_ID
             }
 
             itemView.translationZ = 0f
